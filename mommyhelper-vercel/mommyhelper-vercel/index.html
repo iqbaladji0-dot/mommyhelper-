@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MommyHelper AI - Sahabat Ayah Bunda</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --primary: #FFB7B2;
+            --secondary: #B2E2F2;
+            --accent: #E2F0CB;
+            --text: #4A4A4A;
+            --bg: #FDFBFF;
+            --white: #FFFFFF;
+            --highlight: #FF8B94;
+            --purple: #E0BBE4;
+            --peach: #FFDAC1;
+            --teal: #B2DFDB;
+            --yellow: #FDFD96;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container { max-width: 500px; width: 100%; }
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: #FF8B94; margin-bottom: 5px; font-size: 1.8rem; }
+        header p { font-size: 0.95em; color: #888; }
+        .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 30px; }
+        .menu-card {
+            padding: 18px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            text-align: left;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            border: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.95rem;
+        }
+        .menu-card:active { transform: scale(0.97); }
+        .menu-card span { font-size: 1.6rem; min-width: 35px; text-align: center; }
+        .dokter { background-color: var(--secondary); color: #4A8DA2; }
+        .koki { background-color: var(--accent); color: #5B8C5A; }
+        .imunisasi { background-color: var(--teal); color: #4A8C85; }
+        .tumbuh { background-color: var(--yellow); color: #8B8B00; }
+        .bermain { background-color: var(--purple); color: #6A5B8C; }
+        .tenang { background-color: var(--peach); color: #8C6A5B; }
+        .input-section {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            display: none;
+        }
+        .back-btn {
+            background: #f0f0f0;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-weight: bold;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+        }
+        h3 { margin-top: 0; color: var(--highlight); }
+        label { font-weight: 600; display: block; margin-bottom: 10px; font-size: 0.9rem; }
+        input[type="text"], select, textarea {
+            width: 100%;
+            border: 2px solid #F0F0F0;
+            border-radius: 15px;
+            padding: 12px 15px;
+            box-sizing: border-box;
+            font-family: inherit;
+            outline: none;
+            margin-bottom: 15px;
+            background-color: #fff;
+            font-size: 0.9rem;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+        textarea { height: 100px; resize: none; }
+        .generate-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--highlight);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .generate-btn:disabled { background-color: #ccc; cursor: not-allowed; }
+        .output-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #fff;
+            border: 1px solid #F0F0F0;
+            border-radius: 18px;
+            display: none;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        .output-content h3 { color: var(--highlight); margin-top: 15px; margin-bottom: 8px; }
+        .output-content p { margin-bottom: 12px; }
+        .output-content strong { color: var(--highlight); font-weight: 700; }
+        .loader { display: none; text-align: center; padding: 20px; }
+        .dot-pulse {
+            display: inline-block; width: 10px; height: 10px;
+            border-radius: 5px; background-color: var(--highlight);
+            animation: pulse 1s infinite ease-in-out; margin: 0 3px;
+        }
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; } }
+        .disclaimer-text { font-size: 0.75rem; color: #AAA; text-align: center; margin-top: 15px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>MommyHelper AI</h1>
+        <p>Solusi Pintar, Ortu Tenang, Anak Senang ✨</p>
+    </header>
+
+    <div class="menu-grid" id="mainMenu">
+        <button class="menu-card dokter" onclick="openFeature('Dokter')">
+            <span>💊</span><div>Dokter Tenang<br><small style="font-weight:400;opacity:0.8">Cek gejala & pertolongan pertama</small></div>
+        </button>
+        <button class="menu-card koki" onclick="openFeature('MPASI')">
+            <span>🍳</span><div>Koki MPASI<br><small style="font-weight:400;opacity:0.8">Resep sehat & takaran pas</small></div>
+        </button>
+        <button class="menu-card imunisasi" onclick="openFeature('Imunisasi')">
+            <span>🗓️</span><div>Jadwal Imunisasi<br><small style="font-weight:400;opacity:0.8">List vaksin & vitamin wajib</small></div>
+        </button>
+        <button class="menu-card tumbuh" onclick="openFeature('Tumbuh')">
+            <span>📏</span><div>Pantau Kembang<br><small style="font-weight:400;opacity:0.8">Milestone & ide stimulasi</small></div>
+        </button>
+        <button class="menu-card bermain" onclick="openFeature('Bermain')">
+            <span>🎨</span><div>Ide Bermain<br><small style="font-weight:400;opacity:0.8">Sensory, Gerak, & Perasaan</small></div>
+        </button>
+        <button class="menu-card tenang" onclick="openFeature('Tenang')">
+            <span>🧘</span><div>Pojok Tenang<br><small style="font-weight:400;opacity:0.8">Semangat & curhat buat Bunda</small></div>
+        </button>
+    </div>
+
+    <div class="input-section" id="inputSection">
+        <button class="back-btn" onclick="goBack()">← Menu Utama</button>
+        <h3 id="featureTitle">Fitur</h3>
+        <div id="ageFieldContainer" style="display:none">
+            <label>Usia si Kecil:</label>
+            <input type="text" id="childAge" placeholder="Misal: 10 bulan">
+        </div>
+        <div id="playTypeContainer" style="display:none">
+            <label>Jenis Permainan:</label>
+            <select id="playType">
+                <option value="Sensory (Halus)">Sensory (Halus) - Melatih koordinasi jari</option>
+                <option value="Gerak (Motorik Kasar)">Gerak (Kasar) - Melatih otot & keseimbangan</option>
+                <option value="Perasaan (Sosial-Emosional)">Perasaan - Melatih empati & ekspresi</option>
+                <option value="Kreativitas">Kreativitas - Melatih imajinasi & ide</option>
+            </select>
+        </div>
+        <label id="inputLabel">Tuliskan pertanyaan Bunda:</label>
+        <textarea id="userInput"></textarea>
+        <button class="generate-btn" id="submitBtn" onclick="generateResponse()">TANYA MOMMY HELPER</button>
+
+        <div class="loader" id="loadingState">
+            <div class="dot-pulse"></div><div class="dot-pulse"></div><div class="dot-pulse"></div>
+            <p style="color:#FF8B94;font-weight:bold;margin-top:10px;font-size:0.9rem">Lagi diracik ya Bunda, sabar ya...</p>
+        </div>
+
+        <div class="output-box" id="outputBox">
+            <div class="output-content" id="outputContent"></div>
+            <p class="disclaimer-text">⚠️ Hanya untuk edukasi. Jika mendesak, segera ke dokter.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentMode = "";
+
+    function openFeature(mode) {
+        currentMode = mode;
+        document.getElementById('mainMenu').style.display = 'none';
+        document.getElementById('inputSection').style.display = 'block';
+        document.getElementById('outputBox').style.display = 'none';
+        document.getElementById('userInput').value = '';
+        document.getElementById('childAge').value = '';
+
+        const titles = { Dokter:'💊 Dokter Tenang', MPASI:'🍳 Koki MPASI', Imunisasi:'🗓️ Jadwal Imunisasi', Tumbuh:'📏 Pantau Kembang', Bermain:'🎨 Ide Bermain', Tenang:'🧘 Pojok Tenang' };
+        const labels = { Dokter:'Gejala si kecil:', MPASI:'Bahan dapur Bunda:', Imunisasi:'Tanya vitamin/vaksin:', Tumbuh:'Sudah bisa apa saja?', Bermain:'Bahan mainan ada (opsional):', Tenang:'Curhat yuk Bun...' };
+        const placeholders = { Dokter:'Badannya anget...', MPASI:'Ayam, brokoli, dll...', Imunisasi:'Vaksin usia ini apa?', Tumbuh:'Sudah merangkak...', Bermain:'Kardus, beras, dll...', Tenang:'Bunda boleh cerita apa saja...' };
+
+        document.getElementById('featureTitle').innerText = titles[mode];
+        document.getElementById('inputLabel').innerText = labels[mode];
+        document.getElementById('userInput').placeholder = placeholders[mode];
+        document.getElementById('ageFieldContainer').style.display = mode !== 'Tenang' ? 'block' : 'none';
+        document.getElementById('playTypeContainer').style.display = mode === 'Bermain' ? 'block' : 'none';
+    }
+
+    function goBack() {
+        document.getElementById('mainMenu').style.display = 'grid';
+        document.getElementById('inputSection').style.display = 'none';
+    }
+
+    async function generateResponse() {
+        const query = document.getElementById('userInput').value.trim();
+        const age = document.getElementById('childAge').value.trim();
+        const playType = document.getElementById('playType').value;
+
+        if (!query && currentMode !== 'Tenang') return;
+
+        const loader = document.getElementById('loadingState');
+        const outputBox = document.getElementById('outputBox');
+        const outputContent = document.getElementById('outputContent');
+        const submitBtn = document.getElementById('submitBtn');
+
+        loader.style.display = 'block';
+        outputBox.style.display = 'none';
+        submitBtn.disabled = true;
+
+        try {
+            const res = await fetch('/api/tanya', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode: currentMode, query, age, playType })
+            });
+
+            const data = await res.json();
+            outputContent.innerHTML = marked.parse(data.text || "Maaf, tidak ada respons.");
+            outputBox.style.display = 'block';
+        } catch (err) {
+            outputContent.innerHTML = `<p style="color:red"><strong>Ups!</strong> Gagal terhubung: ${err.message}</p>`;
+            outputBox.style.display = 'block';
+        } finally {
+            loader.style.display = 'none';
+            submitBtn.disabled = false;
+        }
+    }
+</script>
+</body>
+</html>
